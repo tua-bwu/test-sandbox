@@ -24,8 +24,8 @@ jobs:
       - name: Build
         run: dotnet build RichTextEditorTest/RichTextEditorTest.csproj -c Release --no-restore
 
-      - name: Publish (self-contained, win-x64)
-        run: dotnet publish RichTextEditorTest/RichTextEditorTest.csproj -c Release -r win-x64 --self-contained true -o publish
+      - name: Publish (framework-dependent, win-x64)
+        run: dotnet publish RichTextEditorTest/RichTextEditorTest.csproj -c Release -r win-x64 --self-contained false -o publish
 
       # アップロードされた成果物は GitHub の Actions 画面から ZIP でダウンロードできる
       - name: Upload exe as ZIP
