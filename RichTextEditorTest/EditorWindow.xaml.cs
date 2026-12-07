@@ -117,11 +117,6 @@ public partial class EditorWindow : Window
 
     // ---- 入力（IME含む）：確定した文字に保留中の書式を付ける ---------------------
 
-    private void Editor_PreviewTextInputStart(object sender, TextCompositionEventArgs e)
-    {
-        _inputStart = Editor.Selection.Start.GetInsertionPosition(LogicalDirection.Backward);
-    }
-
     private void Editor_TextInput(object sender, TextCompositionEventArgs e)
     {
         var start = _inputStart;
@@ -153,6 +148,9 @@ public partial class EditorWindow : Window
     {
         // IME の変換中のキー操作は、カーソル移動ではないので除外する
         if (e.Key == Key.ImeProcessed) return;
+
+        // 入力の開始位置を覚える（IME変換中のキーは除く）
+        _inputStart = Editor.Selection.Start.GetInsertionPosition(LogicalDirection.Backward);
 
         switch (e.Key)
         {

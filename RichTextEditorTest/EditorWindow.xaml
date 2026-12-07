@@ -79,7 +79,6 @@
                      AcceptsReturn="True" AcceptsTab="True"
                      FontFamily="MS Mincho" FontSize="10.5"
                      SelectionChanged="Editor_SelectionChanged"
-                     PreviewTextInputStart="Editor_PreviewTextInputStart"
                      TextInput="Editor_TextInput"
                      PreviewMouseDown="Editor_PreviewMouseDown"
                      PreviewKeyDown="Editor_PreviewKeyDown"/>
