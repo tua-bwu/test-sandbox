@@ -8,8 +8,8 @@
         <!-- 下段：元に戻す／やり直し、OK／キャンセル -->
         <DockPanel DockPanel.Dock="Bottom" Margin="10,6,10,10" LastChildFill="False">
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                <Button Content="元に戻す" Width="90" Height="28" Click="Undo_Click"/>
-                <Button Content="やり直し" Width="90" Height="28" Margin="8,0,0,0" Click="Redo_Click"/>
+                <Button Content="元に戻す" Width="90" Height="28" Click="Undo_Click" Focusable="False"/>
+                <Button Content="やり直し" Width="90" Height="28" Margin="8,0,0,0" Click="Redo_Click" Focusable="False"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                 <Button Content="OK" Width="90" Height="28" IsDefault="True" Click="Ok_Click"/>
@@ -38,22 +38,22 @@
                       SelectionChanged="FontSizeBox_SelectionChanged"/>
 
             <Button Content="A▲" Width="36" Height="28" Margin="8,0,0,0" ToolTip="大きくする"
-                    Click="IncreaseSize_Click"/>
+                    Click="IncreaseSize_Click" Focusable="False"/>
             <Button Content="A▼" Width="36" Height="28" Margin="4,0,0,0" ToolTip="小さくする"
-                    Click="DecreaseSize_Click"/>
+                    Click="DecreaseSize_Click" Focusable="False"/>
 
             <Rectangle Width="1" Fill="#BBBBBB" Margin="12,2"/>
 
             <ToggleButton x:Name="BoldBtn" Width="32" Height="28" Margin="4,0,0,0" ToolTip="太字"
-                          Click="Bold_Click">
+                          Click="Bold_Click" Focusable="False">
                 <TextBlock Text="B" FontWeight="Bold"/>
             </ToggleButton>
             <ToggleButton x:Name="ItalicBtn" Width="32" Height="28" Margin="4,0,0,0" ToolTip="斜体"
-                          Click="Italic_Click">
+                          Click="Italic_Click" Focusable="False">
                 <TextBlock Text="I" FontStyle="Italic"/>
             </ToggleButton>
             <ToggleButton x:Name="UnderlineBtn" Width="32" Height="28" Margin="4,0,0,0" ToolTip="下線"
-                          Click="Underline_Click">
+                          Click="Underline_Click" Focusable="False">
                 <TextBlock Text="U" TextDecorations="Underline"/>
             </ToggleButton>
 

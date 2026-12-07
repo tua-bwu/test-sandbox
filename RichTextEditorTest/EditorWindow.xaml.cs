@@ -143,6 +143,7 @@ public partial class EditorWindow : Window
     {
         if (_initializing || FontSizeBox.SelectedItem is not double size) return;
         ApplyProperty(TextElement.FontSizeProperty, size);
+        Editor.Focus();
     }
 
     private void FontSizeBox_KeyDown(object sender, KeyEventArgs e)
