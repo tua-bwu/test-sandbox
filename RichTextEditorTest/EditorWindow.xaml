@@ -78,6 +78,7 @@
         <RichTextBox x:Name="Editor" Margin="10,0,10,0" Background="White"
                      AcceptsReturn="True" AcceptsTab="True"
                      FontFamily="MS Mincho" FontSize="10.5"
-                     SelectionChanged="Editor_SelectionChanged"/>
+                     SelectionChanged="Editor_SelectionChanged"
+                     PreviewTextInput="Editor_PreviewTextInput"/>
     </DockPanel>
 </Window>
