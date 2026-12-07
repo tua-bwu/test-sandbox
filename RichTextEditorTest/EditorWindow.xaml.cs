@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
 
 namespace RichTextEditorTest;
@@ -12,7 +13,9 @@ public partial class EditorWindow : Window
     private static readonly double[] FontSizes =
         { 8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 22, 24, 28, 36, 48, 72 };
 
-    // ツールバーで扱う書式プロパティ（入力文字に引き継ぐもの）
+    private static readonly XmlLanguage JapaneseLang = XmlLanguage.GetLanguage("ja-jp");
+
+    // ツールバーで扱う書式プロパティ
     private static readonly DependencyProperty[] FormatProperties =
     {
         TextElement.FontFamilyProperty,
@@ -34,14 +37,16 @@ public partial class EditorWindow : Window
         new ColorItem("灰色", Brushes.Gray),
     };
 
-    // カーソルだけの状態で指定された書式。次に入力する文字から反映される（Word と同じ）
+    private List<FontItem> _fontItems;
+
+    // カーソルだけの状態で指定された書式。次の入力に適用される（Word と同じ）
     private readonly Dictionary<DependencyProperty, object> _pending = new();
-    private TextPointer _pendingAt;
+
+    // 入力（IME含む）の開始位置。入力が確定したときに、その範囲へ保留中の書式を適用する
+    private TextPointer _inputStart;
 
     // true の間は表示更新だけ行い、書式は適用しない
     private bool _initializing = true;
-    // 入力用の Run を挿入している間は選択変化による後始末をしない
-    private bool _inserting;
 
     public EditorWindow(byte[] initialContent)
     {
@@ -49,7 +54,11 @@ public partial class EditorWindow : Window
 
         RichTextCopy.Load(Editor.Document, initialContent);
 
-        FontFamilyBox.ItemsSource = Fonts.SystemFontFamilies;
+        _fontItems = Fonts.SystemFontFamilies
+            .Select(f => new FontItem(f, DisplayNameOf(f)))
+            .OrderBy(i => i.Display, StringComparer.CurrentCulture)
+            .ToList();
+        FontFamilyBox.ItemsSource = _fontItems;
         FontSizeBox.ItemsSource = FontSizes;
         ColorBox.ItemsSource = _colors;
 
@@ -60,11 +69,17 @@ public partial class EditorWindow : Window
     /// <summary>ダイアログの内容を取り出す（OK後にメイン側が使う）。</summary>
     public byte[] GetContent() => RichTextCopy.Save(Editor.Document);
 
+    // 日本語名があれば日本語、無ければ英語名
+    private static string DisplayNameOf(FontFamily family)
+    {
+        return family.FamilyNames.TryGetValue(JapaneseLang, out var jp) ? jp : family.Source;
+    }
+
     // ---- 書式の取得・適用 ----------------------------------------------------
 
     /// <summary>
-    /// 今の書式の値。カーソルだけの状態では次の入力に使う値（保留中の書式）を優先し、
-    /// 値が無い場合は既定値を返す。
+    /// 今の書式の値。保留中の書式があればそれを優先し、無ければカーソル位置の書式、
+    /// それも無ければ既定値を返す。
     /// </summary>
     private object Effective(DependencyProperty property)
     {
@@ -92,7 +107,6 @@ public partial class EditorWindow : Window
         {
             // 文字を選んでいないときは、次の入力から反映させる
             _pending[property] = value;
-            _pendingAt = Editor.CaretPosition;
         }
         else
         {
@@ -101,32 +115,57 @@ public partial class EditorWindow : Window
         SyncToolbar();
     }
 
-    // ---- 入力（保留中の書式を次の文字に付ける） --------------------------------
+    // ---- 入力（IME含む）：確定した文字に保留中の書式を付ける ---------------------
 
-    private void Editor_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    private void Editor_PreviewTextInputStart(object sender, TextCompositionEventArgs e)
     {
-        if (_pending.Count == 0 || !Editor.Selection.IsEmpty || string.IsNullOrEmpty(e.Text)) return;
+        _inputStart = Editor.Selection.Start.GetInsertionPosition(LogicalDirection.Backward);
+    }
 
-        e.Handled = true;
+    private void Editor_TextInput(object sender, TextCompositionEventArgs e)
+    {
+        var start = _inputStart;
+        _inputStart = null;
 
-        // 今のカーソル位置の書式を引き継ぎ、保留中の変更を上から重ねる
-        var values = FormatProperties.ToDictionary(p => p, p => Effective(p));
+        if (start == null || _pending.Count == 0) return;
 
-        var run = new Run(e.Text, Editor.CaretPosition);
-        foreach (var property in FormatProperties)
+        var end = Editor.CaretPosition;
+        if (start.CompareTo(end) >= 0) return;
+
+        // 確定した範囲だけに、保留中の書式を上から重ねる
+        var range = new TextRange(start, end);
+        foreach (var (property, value) in _pending)
         {
-            run.SetValue(property, values[property]);
+            range.ApplyPropertyValue(property, value);
         }
 
-        _inserting = true;
-        try
+        Editor.CaretPosition = end;
+        SyncToolbar();
+    }
+
+    // カーソルを動かしたら保留中の書式を捨てる（Word と同じ）
+    private void Editor_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        _pending.Clear();
+    }
+
+    private void Editor_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        // IME の変換中のキー操作は、カーソル移動ではないので除外する
+        if (e.Key == Key.ImeProcessed) return;
+
+        switch (e.Key)
         {
-            Editor.CaretPosition = run.ContentEnd;
-            _pendingAt = Editor.CaretPosition;
-        }
-        finally
-        {
-            _inserting = false;
+            case Key.Left:
+            case Key.Right:
+            case Key.Up:
+            case Key.Down:
+            case Key.Home:
+            case Key.End:
+            case Key.PageUp:
+            case Key.PageDown:
+                _pending.Clear();
+                break;
         }
     }
 
@@ -134,8 +173,8 @@ public partial class EditorWindow : Window
 
     private void FontFamilyBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_initializing || FontFamilyBox.SelectedItem is not FontFamily family) return;
-        ApplyProperty(TextElement.FontFamilyProperty, family);
+        if (_initializing || FontFamilyBox.SelectedItem is not FontItem item) return;
+        ApplyProperty(TextElement.FontFamilyProperty, item.Family);
         Editor.Focus();
     }
 
@@ -259,14 +298,6 @@ public partial class EditorWindow : Window
 
     private void Editor_SelectionChanged(object sender, RoutedEventArgs e)
     {
-        if (_inserting) return;
-
-        // カーソルを別の場所へ動かしたら、保留中の書式は捨てる（Word と同じ）
-        if (!Editor.Selection.IsEmpty || _pendingAt == null || _pendingAt.CompareTo(Editor.CaretPosition) != 0)
-        {
-            _pending.Clear();
-        }
-
         SyncToolbar();
     }
 
@@ -282,8 +313,7 @@ public partial class EditorWindow : Window
 
             if (Effective(TextElement.FontFamilyProperty) is FontFamily ff)
             {
-                FontFamilyBox.SelectedItem =
-                    Fonts.SystemFontFamilies.FirstOrDefault(f => f.Source == ff.Source);
+                FontFamilyBox.SelectedItem = _fontItems.FirstOrDefault(i => i.Family.Source == ff.Source);
             }
 
             if (Effective(TextElement.FontSizeProperty) is double size)
@@ -306,3 +336,6 @@ public partial class EditorWindow : Window
 
 /// <summary>文字色の選択肢（表示名と色）。</summary>
 public record ColorItem(string Name, Brush Brush);
+
+/// <summary>フォント一覧の1件（表示名：日本語名があれば日本語）。</summary>
+public record FontItem(FontFamily Family, string Display);

@@ -1,0 +1,26 @@
+<Window x:Class="RichTextEditorTest.CompareWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wf="clr-namespace:System.Windows.Forms;assembly=System.Windows.Forms"
+        xmlns:wfi="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+        Title="IME比較（左：現在のWPF／右：案1 WinForms RichTextBox）" Width="1100" Height="500"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.Column="0" Margin="0,0,5,0">
+            <TextBlock DockPanel.Dock="Top" Text="現在（WPF RichTextBox）" FontWeight="Bold" Margin="0,0,0,6"/>
+            <RichTextBox x:Name="WpfBox" AcceptsReturn="True" FontSize="14"/>
+        </DockPanel>
+
+        <DockPanel Grid.Column="1" Margin="5,0,0,0">
+            <TextBlock DockPanel.Dock="Top" Text="案1（WinForms RichTextBox）" FontWeight="Bold" Margin="0,0,0,6"/>
+            <wfi:WindowsFormsHost>
+                <wf:RichTextBox x:Name="WinBox"/>
+            </wfi:WindowsFormsHost>
+        </DockPanel>
+    </Grid>
+</Window>

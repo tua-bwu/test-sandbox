@@ -3,8 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="RichTextEditorTest" Width="700" Height="450">
     <DockPanel Margin="10">
-        <Button DockPanel.Dock="Top" Content="テキスト編集を開く" Width="160" Height="30"
-                HorizontalAlignment="Left" Margin="0,0,0,10" Click="OpenEditor_Click"/>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="テキスト編集を開く" Width="160" Height="30" Click="OpenEditor_Click"/>
+            <Button Content="IME比較（現在／案1）" Width="160" Height="30" Margin="8,0,0,0" Click="Compare_Click"/>
+        </StackPanel>
 
         <!-- 編集結果を表示する枠（読み取り専用） -->
         <RichTextBox x:Name="Display" IsReadOnly="True" Background="White"/>

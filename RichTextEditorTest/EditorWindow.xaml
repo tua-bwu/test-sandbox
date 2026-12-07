@@ -8,8 +8,8 @@
         <!-- 下段：元に戻す／やり直し、OK／キャンセル -->
         <DockPanel DockPanel.Dock="Bottom" Margin="10,6,10,10" LastChildFill="False">
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                <Button Content="元に戻す" Width="90" Height="28" Click="Undo_Click" Focusable="False"/>
-                <Button Content="やり直し" Width="90" Height="28" Margin="8,0,0,0" Click="Redo_Click" Focusable="False"/>
+                <Button Content="元に戻す" Width="90" Height="28" Focusable="False" Click="Undo_Click"/>
+                <Button Content="やり直し" Width="90" Height="28" Margin="8,0,0,0" Focusable="False" Click="Redo_Click"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                 <Button Content="OK" Width="90" Height="28" IsDefault="True" Click="Ok_Click"/>
@@ -20,12 +20,12 @@
         <!-- 上段：ツールバー -->
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,8,10,8">
 
-            <!-- フォント名：クリックで一覧表示（編集不可） -->
+            <!-- フォント名：クリックで一覧表示（編集不可）。日本語名があれば日本語で表示 -->
             <ComboBox x:Name="FontFamilyBox" Width="200" IsEditable="False"
                       SelectionChanged="FontFamilyBox_SelectionChanged">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Source}" FontFamily="{Binding}" FontSize="14"/>
+                        <TextBlock Text="{Binding Display}" FontFamily="{Binding Family}" FontSize="14"/>
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
@@ -38,22 +38,22 @@
                       SelectionChanged="FontSizeBox_SelectionChanged"/>
 
             <Button Content="A▲" Width="36" Height="28" Margin="8,0,0,0" ToolTip="大きくする"
-                    Click="IncreaseSize_Click" Focusable="False"/>
+                    Focusable="False" Click="IncreaseSize_Click"/>
             <Button Content="A▼" Width="36" Height="28" Margin="4,0,0,0" ToolTip="小さくする"
-                    Click="DecreaseSize_Click" Focusable="False"/>
+                    Focusable="False" Click="DecreaseSize_Click"/>
 
             <Rectangle Width="1" Fill="#BBBBBB" Margin="12,2"/>
 
             <ToggleButton x:Name="BoldBtn" Width="32" Height="28" Margin="4,0,0,0" ToolTip="太字"
-                          Click="Bold_Click" Focusable="False">
+                          Focusable="False" Click="Bold_Click">
                 <TextBlock Text="B" FontWeight="Bold"/>
             </ToggleButton>
             <ToggleButton x:Name="ItalicBtn" Width="32" Height="28" Margin="4,0,0,0" ToolTip="斜体"
-                          Click="Italic_Click" Focusable="False">
+                          Focusable="False" Click="Italic_Click">
                 <TextBlock Text="I" FontStyle="Italic"/>
             </ToggleButton>
             <ToggleButton x:Name="UnderlineBtn" Width="32" Height="28" Margin="4,0,0,0" ToolTip="下線"
-                          Click="Underline_Click" Focusable="False">
+                          Focusable="False" Click="Underline_Click">
                 <TextBlock Text="U" TextDecorations="Underline"/>
             </ToggleButton>
 
@@ -79,6 +79,9 @@
                      AcceptsReturn="True" AcceptsTab="True"
                      FontFamily="MS Mincho" FontSize="10.5"
                      SelectionChanged="Editor_SelectionChanged"
-                     PreviewTextInput="Editor_PreviewTextInput"/>
+                     PreviewTextInputStart="Editor_PreviewTextInputStart"
+                     TextInput="Editor_TextInput"
+                     PreviewMouseDown="Editor_PreviewMouseDown"
+                     PreviewKeyDown="Editor_PreviewKeyDown"/>
     </DockPanel>
 </Window>

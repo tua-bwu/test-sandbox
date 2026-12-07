@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 
 namespace RichTextEditorTest;
 
@@ -10,6 +11,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+    }
+
+    private void Compare_Click(object sender, RoutedEventArgs e)
+    {
+        new CompareWindow { Owner = this }.Show();
     }
 
     private void OpenEditor_Click(object sender, RoutedEventArgs e)
