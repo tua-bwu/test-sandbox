@@ -1,0 +1,12 @@
+<Window x:Class="RichTextEditorTest.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RichTextEditorTest" Width="700" Height="450">
+    <DockPanel Margin="10">
+        <Button DockPanel.Dock="Top" Content="テキスト編集を開く" Width="160" Height="30"
+                HorizontalAlignment="Left" Margin="0,0,0,10" Click="OpenEditor_Click"/>
+
+        <!-- 編集結果を表示する枠（読み取り専用） -->
+        <RichTextBox x:Name="Display" IsReadOnly="True" Background="White"/>
+    </DockPanel>
+</Window>
