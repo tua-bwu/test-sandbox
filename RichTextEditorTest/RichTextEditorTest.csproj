@@ -8,12 +8,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>RichTextEditorTest</RootNamespace>
     <SatelliteResourceLanguages>ja</SatelliteResourceLanguages>
-    <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Using Remove="System.Windows.Forms" />
-    <Using Remove="System.Drawing" />
-  </ItemGroup>
 
 </Project>

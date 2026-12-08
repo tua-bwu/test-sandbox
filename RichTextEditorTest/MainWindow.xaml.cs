@@ -1,5 +1,6 @@
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
-using System.Windows.Controls;
 
 namespace RichTextEditorTest;
 
@@ -13,11 +14,6 @@ public partial class MainWindow : Window
         InitializeComponent();
     }
 
-    private void Compare_Click(object sender, RoutedEventArgs e)
-    {
-        new CompareWindow { Owner = this }.Show();
-    }
-
     private void OpenEditor_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new EditorWindow(_savedContent) { Owner = this };
@@ -28,5 +24,19 @@ public partial class MainWindow : Window
             _savedContent = dialog.GetContent();
             RichTextCopy.Load(Display.Document, _savedContent);
         }
+    }
+
+    // 左：今の .NET 10 版の入力ウインドウ ／ 右：.NET 4.8 版（別プロセス）を開く
+    private void Compare_Click(object sender, RoutedEventArgs e)
+    {
+        var exe = Path.Combine(AppContext.BaseDirectory, "net48", "RichTextEditorTest48.exe");
+        if (!File.Exists(exe))
+        {
+            MessageBox.Show("net48版が見つかりません:\n" + exe, "比較", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        new EditorWindow(_savedContent).Show();
+        Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
     }
 }

@@ -24,8 +24,12 @@ jobs:
       - name: Build
         run: dotnet build RichTextEditorTest/RichTextEditorTest.csproj -c Release --no-restore
 
-      - name: Publish (framework-dependent, win-x64)
+      - name: Publish .NET 10 (framework-dependent, win-x64)
         run: dotnet publish RichTextEditorTest/RichTextEditorTest.csproj -c Release -r win-x64 --self-contained false -o publish
+
+      # 比較用の .NET 4.8 版（publish/net48 に入る）
+      - name: Publish .NET 4.8 (comparison)
+        run: dotnet publish RichTextEditorTest48/RichTextEditorTest48.csproj -c Release -o publish/net48
 
       # アップロードされた成果物は GitHub の Actions 画面から ZIP でダウンロードできる
       - name: Upload exe as ZIP

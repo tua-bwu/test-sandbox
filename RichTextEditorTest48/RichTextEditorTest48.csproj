@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- .NET Framework 4.8 版。入力ウインドウのソースは .NET 10 版と共有する（同じものを比べるため） -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>RichTextEditorTest</RootNamespace>
+    <AssemblyName>RichTextEditorTest48</AssemblyName>
+    <SatelliteResourceLanguages>ja</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\RichTextEditorTest\EditorWindow.xaml.cs" Link="Shared\EditorWindow.xaml.cs" />
+    <Compile Include="..\RichTextEditorTest\RichTextCopy.cs" Link="Shared\RichTextCopy.cs" />
+    <Page Include="..\RichTextEditorTest\EditorWindow.xaml" Link="Shared\EditorWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+  </ItemGroup>
+
+</Project>
