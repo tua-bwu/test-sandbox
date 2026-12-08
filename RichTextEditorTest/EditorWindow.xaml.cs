@@ -42,9 +42,6 @@ public partial class EditorWindow : Window
     // カーソルだけの状態で指定された書式。次の入力に適用される（Word と同じ）
     private readonly Dictionary<DependencyProperty, object> _pending = new();
 
-    // 入力（IME含む）の開始位置。入力が確定したときに、その範囲へ保留中の書式を適用する
-    private TextPointer _inputStart;
-
     // true の間は表示更新だけ行い、書式は適用しない
     private bool _initializing = true;
 
@@ -119,13 +116,12 @@ public partial class EditorWindow : Window
 
     private void Editor_TextInput(object sender, TextCompositionEventArgs e)
     {
-        var start = _inputStart;
-        _inputStart = null;
+        if (_pending.Count == 0 || string.IsNullOrEmpty(e.Text)) return;
 
-        if (start == null || _pending.Count == 0) return;
-
+        // 確定した文字数だけ手前を入力範囲とする（IMEのキー状態に依らない）
         var end = Editor.CaretPosition;
-        if (start.CompareTo(end) >= 0) return;
+        var start = end.GetPositionAtOffset(-e.Text.Length, LogicalDirection.Backward);
+        if (start == null) return;
 
         // 確定した範囲だけに、保留中の書式を上から重ねる
         var range = new TextRange(start, end);
@@ -149,8 +145,6 @@ public partial class EditorWindow : Window
         // IME の変換中のキー操作は、カーソル移動ではないので除外する
         if (e.Key == Key.ImeProcessed) return;
 
-        // 入力の開始位置を覚える（IME変換中のキーは除く）
-        _inputStart = Editor.Selection.Start.GetInsertionPosition(LogicalDirection.Backward);
 
         switch (e.Key)
         {
