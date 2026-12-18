@@ -5,21 +5,29 @@
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <Grid>
         <Grid.RowDefinitions>
-            <!-- 次の段階でツールバーを入れる行 -->
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Row 0: ツールバー（未実装・次の段階） -->
+        <!-- ツールバー: 部品への書式指定と現在書式の表示だけを担当する -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="12,12,12,0">
+            <!-- フォント欄: 編集不可(IsEditable=False)のドロップダウンリスト。クリックで最初から一覧が開く -->
+            <ComboBox x:Name="FontCombo" Width="200" Height="30"
+                      IsEditable="False" DisplayMemberPath="Display"
+                      VerticalContentAlignment="Center"
+                      SelectionChanged="FontCombo_SelectionChanged"
+                      DropDownClosed="FontCombo_DropDownClosed" />
+            <!-- 以降の段階: サイズ、A▲A▼、太字、斜体、下線、色 -->
+        </StackPanel>
 
         <!-- 本文欄: 標準RichTextBoxをそのまま使う。入力・選択・元に戻す・IMEは標準動作に任せる -->
-        <RichTextBox x:Name="Editor" Grid.Row="1" Margin="12,12,12,8"
-                     VerticalScrollBarVisibility="Auto" />
+        <RichTextBox x:Name="Editor" Grid.Row="1" Margin="12,8,12,8"
+                     VerticalScrollBarVisibility="Auto"
+                     SelectionChanged="Editor_SelectionChanged" />
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="12,4,12,12">
-            <Button Content="OK" Width="90" Height="30" IsDefault="False"
-                    Click="OkButton_Click" />
+            <Button Content="OK" Width="90" Height="30" Click="OkButton_Click" />
             <Button Content="キャンセル" Width="90" Height="30" Margin="8,0,0,0" IsCancel="True" />
         </StackPanel>
     </Grid>
