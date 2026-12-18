@@ -1,0 +1,25 @@
+name: build
+
+on:
+  push:
+    branches: ['parts/**']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # 実行PCには.NETランタイム導入済み前提なので、ランタイム非同梱で発行する
+      - name: Publish
+        run: dotnet publish TextEditDialog/TextEditDialog.csproj -c Release --no-self-contained -o out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TextEditDialog
+          path: out
