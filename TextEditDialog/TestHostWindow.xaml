@@ -1,0 +1,13 @@
+<Window x:Class="TextEditDialog.TestHostWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="テキスト編集ダイアログ 動作確認" Width="520" Height="320"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel Margin="12">
+        <Button x:Name="OpenButton" DockPanel.Dock="Top" Content="ダイアログを開く"
+                HorizontalAlignment="Left" Padding="16,6" Click="OpenButton_Click" />
+        <TextBlock DockPanel.Dock="Top" Margin="0,12,0,4" Text="OKで返ってきた文字列:" />
+        <TextBox x:Name="ResultBox" IsReadOnly="True" AcceptsReturn="True"
+                 VerticalScrollBarVisibility="Auto" />
+    </DockPanel>
+</Window>
