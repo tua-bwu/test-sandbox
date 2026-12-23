@@ -1,0 +1,33 @@
+name: mp3infp compatibility scaffold
+
+on:
+  push:
+    branches:
+      - feature/mp3infp-compat-m4a
+    paths:
+      - "mp3infp-compat/**"
+      - ".github/workflows/mp3infp-compat-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-win32-probe:
+    runs-on: windows-2022
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure Win32 build
+        run: cmake -S mp3infp-compat -B build -A Win32
+
+      - name: Build probe DLL
+        run: cmake --build build --config Release
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mp3infp-compat-win32-probe
+          path: build/Release/mp3infp_compat_probe.dll
+          if-no-files-found: error
