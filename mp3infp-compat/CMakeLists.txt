@@ -7,6 +7,7 @@ endif()
 
 add_library(mp3infp_compat_probe SHARED
   src/dllmain.cpp
+  src/m4a_metadata.cpp
 )
 
 target_compile_features(mp3infp_compat_probe PRIVATE cxx_std_17)
