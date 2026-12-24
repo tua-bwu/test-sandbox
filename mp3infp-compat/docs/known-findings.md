@@ -93,3 +93,27 @@ Previous exploratory notes mentioned names such as `mp3infp_GetType`, `mp3infp_G
   https://github.com/quodlibet/mutagen/blob/master/mutagen/mp4/__init__.py
 - Library of Congress: ISO Base Media File Format overview
   https://www.loc.gov/preservation/digital/formats/fdd/fdd000079.shtml
+
+
+## Initial parser implementation (not yet validated on real files)
+
+The branch now contains src/m4a_metadata.cpp and src/m4a_metadata.hpp. The first implementation:
+
+- Walks top-level and nested ISO BMFF boxes with bounds checks.
+- Handles ordinary 32-bit sizes, extended 64-bit sizes, and size-zero boxes.
+- Handles the FullBox preamble in meta.
+- Reads common text values from ilst/data, including UTF-8 and UTF-16BE.
+- Extracts the numeric track/disc index and total from structured trkn / disk values.
+- Ignores unknown item types and cover art.
+
+A synthetic test fixture was added for title, album artist, track number, and malformed-box rejection. The Windows CI workflow now invokes CTest after building.
+
+Known limitations before calling this production-ready:
+
+- No real iTunes/ALAC M4A corpus has been tested yet.
+- Freeform ---- metadata, cover art, numeric metadata, and alternate metadata layouts beyond the walked containers are not exposed.
+- Text type handling is intentionally narrow; additional encodings and malformed-text policy need real-file validation.
+- The parser is not connected to any mp3infp ABI yet and is not exported from the probe DLL.
+- The current probe DLL remains unusable as a Winamp replacement.
+
+CI status: the workflow is configured, but GitHub has not returned a workflow run for the latest push. A successful Windows build/test run is therefore not confirmed.
