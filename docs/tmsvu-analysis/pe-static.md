@@ -67,3 +67,11 @@
 - MP4/ALACの表示修正をどのDLLで行うべきか。
 
 これらは逆アセンブルの関数追跡または実行時トレースが必要。
+
+
+## バージョン文字列の食い違い
+
+- tmsVU本体 `vis_tmsVU.dll` の文字列には `mp3infp v2.27` がある。
+- 同梱 `vis_tmsVU_mp3infp.dll` 自身の文字列には `mp3infp Ver.2.54` および `This file was made by mp3infp Ver.2.54` がある。
+
+両者の表記は一致しない。tmsVU側の文字列が古い固定表示なのか、同梱DLLとの互換性表記なのか、実際のAPIバージョンなのかは未確認。DLL自身の表示文字列を根拠に実装バージョンを確定するのも避ける。APIの `mp3infp_GetVer` の戻り値を確認する必要がある。
