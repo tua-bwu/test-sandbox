@@ -19,6 +19,7 @@
 ## ファイル一覧
 
 - [バイナリ一覧とハッシュ](inventory.md)
+- [PE静的解析（6 DLLのヘッダー・imports/exports・主要文字列）](pe-static.md)
 - [現時点の情報取得経路](metadata-flow.md)
 - [既存M4Aパッチの差分](patch-analysis.md)
 - [未確認事項と次の調査](open-questions.md)
