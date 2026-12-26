@@ -41,3 +41,30 @@
 | `in_mp4.dll` | `winampGetExtendedFileInfoW`、`formatinformation` の存在 | ALAC実ファイルに対する返却文字列、tmsVUからの呼び出し有無 |
 
 **注意:** 「DLL一式の完全解析」はまだ完了していない。この表は作業の進捗を明示するためのもの。
+
+
+## PE静的情報（Base64取得した実バイナリを解析）
+
+6ファイルすべてでDOS/PEヘッダーを確認。Machineは `0x014c (IMAGE_FILE_MACHINE_I386)`、Optional HeaderはPE32。従って今回の6 DLLはすべて32bit x86。
+
+| DLL | PEセクション | 主なインポート | エクスポート |
+|---|---|---|---|
+| `gen_tmsVU.dll` | .text/.rdata/.data/.rsrc/.reloc | KERNEL32, USER32, GDI32, WINSPOOL, ADVAPI32, COMCTL32 | `winampGetGeneralPurposePlugin` |
+| `vis_tmsVU.dll` | 同上 | KERNEL32, USER32, GDI32, comdlg32, WINSPOOL, ADVAPI32, SHELL32, COMCTL32 | `winampVisGetHeader` |
+| `vis_tmsVU_mp3infp.dll` | 同上 | KERNEL32, USER32, GDI32, WINSPOOL, ADVAPI32, SHELL32, COMCTL32, OLE32/OLEAUT32, WINMM, WS2_32, VERSION, MSACM32, MSVFW32 | mp3infp API群（下記） |
+| `vis_tmsVU_mp4Patch...` | 同上 | tmsVU本体と同じ主要DLL群 | `winampVisGetHeader` |
+| `in_mp3.dll` | 同上 | SHLWAPI, KERNEL32, USER32, GDI32, SHELL32, jnetlib, MSVC runtime | Winamp拡張ファイル情報・再生API群 |
+| `in_mp4.dll` | 同上 | SHLWAPI, KERNEL32, USER32, libmp4v2, MSVC runtime | Winamp拡張ファイル情報・再生API群 |
+
+mp3infp DLLの主なエクスポート:
+`mp3infp_GetType`, `mp3infp_GetValue`, `mp3infp_GetVer`, `mp3infp_Load`, `mp3infp_Save`, `mp3infp_SetConf`, `mp3infp_SetValue`, `mp3infp_ViewProp`, `mp3infp_ViewPropEx`, `mp3infp_mp3_GetTagType` およびMP3タグの作成/削除API。
+
+## DLLごとの追加観測
+
+- `gen_tmsVU.dll`: `winampGetGeneralPurposePlugin` をエクスポート。文字列に `vis_tmsVU.dll`、`plugins\\vis_tmsVU.dll`、`winampVisGetHeader` がある。Winamp General Purpose Plugin側から可視化プラグインを読み込むブートストラップ役と整合。
+- `vis_tmsVU.dll`: `winampVisGetHeader` をエクスポート。文字列に `mp3infp_GetValue`、`mp3infp_GetType`、`mp3infp_Load`、`mp3infp_GetVer`、`mp3infp_mp3_GetTagType`、`.\plugins\vis_tmsVU_mp3infp.dll` がある。静的インポート表にmp3infp DLLはないため、文字列と説明書の記述どおり動的ロード方式。
+- `vis_tmsVU_mp3infp.dll`: `mp3infp Ver.2.54`、MP3形式文字列テンプレート、`TENC`、`AFMT`、`TIME`、MP4関連拡張子・設定名・atom/box関連文字列がある。
+- `in_mp3.dll`: `winampGetExtendedFileInfoW` 等をエクスポート。文字列に `formatinformation`、`encoder`、`TENC` がある。
+- `in_mp4.dll`: `winampGetExtendedFileInfoW` 等をエクスポート。文字列に `formatinformation`、`alac`、`MP4PrintAudioInfo`、各種MP4 metadata APIがある。インポートに `libmp4v2.dll` がある。
+
+重要な否定的観測: 現時点で抽出したASCII文字列の範囲では、mp3infp DLLに `alac` 文字列は見つかっていない。一方、in_mp4.dllには明示的に存在する。これは「画面のalac文字列をmp3infpが生成する」と断定できない理由の一つ。ただし、文字列が存在しないことだけで、コード内にFourCC処理がないと証明できるわけではない。
