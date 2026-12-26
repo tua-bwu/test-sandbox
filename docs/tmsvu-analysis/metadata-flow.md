@@ -83,3 +83,15 @@ MP4内の音声サンプルエントリー識別子として `alac` が使われ
 - **MPEG version**: MP3フレームヘッダーにある MPEG 1 / 2 / 2.5 の区別。MP3画面の `MPEG1.0 Layer 3` はこの種の規格情報。
 
 ALAC設定内のversion=0を、iTunesの版やALACエンコーダーの版として表示してはならない。
+
+
+## 追加PE調査による訂正・補足
+
+PE静的情報を取得し直した結果、次を確認した。
+
+- `vis_tmsVU_mp3infp.dll` は `mp3infp_GetType` / `mp3infp_GetValue` 等をエクスポートする。MP4/M4A関連拡張子、`mp4_InfotipFormat` 等の文字列があり、MP4系処理の存在は確認できる。
+- ただし、抽出したASCII文字列中に `alac` は見つかっていない。
+- `in_mp4.dll` は `alac` と `formatinformation` を含み、`libmp4v2.dll` をインポートする。
+- `in_mp3.dll` にも `formatinformation` と `encoder`、`TENC` がある。
+
+したがって、画面の小文字 `alac` がmp3infp由来だという先の仮説は未証明であり、証拠上はin_mp4側も候補になる。ただし、tmsVU本体の静的文字列・インポート表からは `winampGetExtendedFileInfoW` / `formatinformation` の直接利用は確認されていない。動的ロード、Winamp経由の共有情報、別DLL経由の取得可能性を含め、関数レベルで確認する必要がある。
