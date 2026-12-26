@@ -47,3 +47,15 @@
 ## 更新ルール
 
 各調査結果には、対象ファイル、Git blob SHA、調査方法、観測結果、解釈、確度、未確認点を付ける。推定を確認済みの事実として書き換えない。
+
+
+## 追加の静的調査結果（2026-12-27）
+
+- [x] 6 DLLのPEヘッダーを取得。すべてI386 / PE32。
+- [x] `gen_tmsVU.dll` のエクスポートは `winampGetGeneralPurposePlugin`。文字列参照から `vis_tmsVU.dll` をロードするラッパー役と判断できる。
+- [x] `vis_tmsVU.dll` のエクスポートは `winampVisGetHeader`。mp3infp APIを動的ロードする文字列を確認。
+- [x] `vis_tmsVU_mp3infp.dll` のエクスポート一覧を取得。
+- [x] `in_mp3.dll` と `in_mp4.dll` のWinamp拡張ファイル情報APIエクスポートを取得。
+- [ ] `alac` 表示元の確定。mp3infp DLLの抽出ASCII文字列では見つからず、in_mp4.dllでは見つかった。これだけでは実行時の呼び出し元は確定しない。
+- [ ] mp3infpのMP4 parserがALACサンプルエントリーをどう扱うか、関数内のコードを追跡。
+- [ ] tmsVU本体で `AFMT` が取得・表示される箇所と、フォーマット表示文字列の生成箇所を逆アセンブルで特定。
